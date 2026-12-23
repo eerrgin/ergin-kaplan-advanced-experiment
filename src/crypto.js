@@ -1,0 +1,6 @@
+// Original implementation using the browser Web Crypto API. No third-party crypto code.
+const enc=new TextEncoder(),dec=new TextDecoder();
+export async function deriveKey(passphrase,salt,iterations=600000){if(passphrase.length<12)throw new Error("Parola en az 12 karakter olmalı.");const material=await crypto.subtle.importKey("raw",enc.encode(passphrase),"PBKDF2",false,["deriveKey"]);return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations,hash:"SHA-256"},material,{name:"AES-GCM",length:256},false,["encrypt","decrypt"])}
+export async function encryptText(text,key){const iv=crypto.getRandomValues(new Uint8Array(12));const data=await crypto.subtle.encrypt({name:"AES-GCM",iv},key,enc.encode(text));return {iv:Array.from(iv),cipher:Array.from(new Uint8Array(data))}}
+export async function decryptText(payload,key){const plain=await crypto.subtle.decrypt({name:"AES-GCM",iv:new Uint8Array(payload.iv)},key,new Uint8Array(payload.cipher));return dec.decode(plain)}
+export const randomSalt=()=>crypto.getRandomValues(new Uint8Array(16));
