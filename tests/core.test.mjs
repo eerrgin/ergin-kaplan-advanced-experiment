@@ -1,0 +1,4 @@
+import test from "node:test";import assert from "node:assert/strict";import {tick,compare,merge} from "../src/vector-clock.js";import {apply,transform} from "../src/ot.js";
+test("vector clock order and concurrency",()=>{assert.equal(compare({a:1},{a:2}),"before");assert.equal(compare({a:2},{b:1}),"concurrent");assert.deepEqual(merge({a:1},{a:2,b:1}),{a:2,b:1});assert.deepEqual(tick({a:1},"a"),{a:2})});
+test("OT insert after concurrent insert",()=>{const op=transform({type:"insert",pos:2,text:"B",client:"b"},{type:"insert",pos:2,text:"A",client:"a"});assert.equal(apply("xy",op),"xyB")});
+test("OT delete",()=>assert.equal(apply("abcdef",{type:"delete",pos:2,length:2}),"abef"));
